@@ -1,0 +1,16 @@
+{
+    "experiment_name": "estimator_lr3e-5_1epochs",
+    "seed": 42,
+    "batch_size": 16,
+    "learning_rate": 0.00003,
+    "max_epochs": 1,
+    "devices": 2,
+    "precision": "16-mixed",
+    "trainable_modules": [
+        "estimator"
+    ],
+    "train_file": "data/Gambit+/splits/baseline/train.csv",
+    "validation_file": "data/Gambit+/splits/baseline/validation.csv",
+    "output_dir": "models/finetuned/baseline",
+    "val_check_interval": 1.0
+}

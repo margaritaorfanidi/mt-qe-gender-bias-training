@@ -1,0 +1,22 @@
+# Python virtual environments
+.venv/
+venv/
+.venv*/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Local environment files
+.env
+
+# Hugging Face / model cache
+/.cache/
+.vscode/
+
+# Model checkpoints and training outputs
+*.ckpt
+lightning_logs/
+
+# Training data (uncomment if the data should NOT go to GitHub)
+/data/

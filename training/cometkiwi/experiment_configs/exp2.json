@@ -1,0 +1,17 @@
+{
+    "experiment_name": "attention_estimator_lr3e-6_1epochs_train",
+    "seed": 42,
+    "batch_size": 16,
+    "learning_rate": 0.000003,
+    "max_epochs": 1,
+    "devices": 2,
+    "precision": "16-mixed",
+    "trainable_modules": [
+        "layerwise_attention",
+        "estimator"
+    ],
+    "train_file": "data/Gambit+/splits/baseline/train.csv",
+    "validation_file": "data/Gambit+/splits/baseline/validation.csv",
+    "output_dir": "models/finetuned/baseline",
+    "val_check_interval": 1.0
+}
