@@ -29,6 +29,10 @@ class CometKiwiQEMetric(BaseQEMetric):
         if model_name is None:
             model_name = cls.DEFAULT_MODEL
 
+        # COMET expects a str here (its fallback calls saving_directory.endswith)
+        if saving_directory is not None:
+            saving_directory = str(saving_directory)
+
         # Downloads only the first time; later it finds the files in saving_directory
         model_path = download_model(model_name, saving_directory=saving_directory)
 

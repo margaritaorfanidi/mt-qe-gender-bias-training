@@ -10,13 +10,19 @@ __pycache__/
 # Local environment files
 .env
 
-# Hugging Face / model cache
-/.cache/
+# Editor
 .vscode/
 
-# Model checkpoints and training outputs
+# Hugging Face cache
+/.cache/
+
+# Models: downloaded pretrained weights (HF_HOME) and fine-tuned checkpoints
+/models/
 *.ckpt
+
+# Training outputs
+/logs/
 lightning_logs/
 
-# Training data (uncomment if the data should NOT go to GitHub)
+# Training data
 /data/

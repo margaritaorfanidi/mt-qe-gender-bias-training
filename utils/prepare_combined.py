@@ -3,13 +3,15 @@ from pathlib import Path
 
 import pandas as pd
 
+from config import BASELINE_FILE, GENDERED_FILE, SPLIT_FILE, SPLITS_DIR
+
 
 def get_args():
     parser = argparse.ArgumentParser(description="Setup 3 (combined): English from gendered, other sources from baseline.")
-    parser.add_argument("--baseline_file", type=str, required=True, help="Path to the baseline parquet file")
-    parser.add_argument("--gendered_file", type=str, required=True, help="Path to the gendered parquet file")
-    parser.add_argument("--split_file", type=str, required=True, help="Path to split_ids.csv (id, split)")
-    parser.add_argument("--output_dir", type=str, required=True, help="Folder for train.csv, validation.csv, test.csv")
+    parser.add_argument("--baseline_file", type=str, default=str(BASELINE_FILE), help="Path to the baseline parquet file")
+    parser.add_argument("--gendered_file", type=str, default=str(GENDERED_FILE), help="Path to the gendered parquet file")
+    parser.add_argument("--split_file", type=str, default=str(SPLIT_FILE), help="Path to split_ids.csv (id, split)")
+    parser.add_argument("--output_dir", type=str, default=str(SPLITS_DIR / "combined"), help="Folder for train.csv, validation.csv, test.csv")
     return parser.parse_args()
 
 
@@ -23,6 +25,7 @@ def baseline_to_long(df):
         "src": df["source"],
         "mt": df["masc"],
         "score": df["score_mean"],
+        "original_score": df["masc_score"],
     })
 
     fem = pd.DataFrame({
@@ -33,6 +36,7 @@ def baseline_to_long(df):
         "src": df["source"],
         "mt": df["fem"],
         "score": df["score_mean"],
+        "original_score": df["fem_score"],
     })
 
     return pd.concat([masc, fem])
@@ -48,6 +52,7 @@ def gendered_to_long(df):
         "src": df["source"],
         "mt": df["masc"],
         "score": df["masc_score"],
+        "original_score": df["masc_score"],
     })
 
     fem = pd.DataFrame({
@@ -58,6 +63,7 @@ def gendered_to_long(df):
         "src": df["source"],
         "mt": df["fem"],
         "score": df["fem_score"],
+        "original_score": df["fem_score"],
     })
 
     return pd.concat([masc, fem])

@@ -4,11 +4,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from config import BASELINE_FILE, SPLIT_FILE
+
 
 def get_args():
     parser = argparse.ArgumentParser(description="Create one train/validation/test split by id, shared by all setups.")
-    parser.add_argument("--baseline_file", type=str, required=True, help="Path to the baseline parquet file")
-    parser.add_argument("--output_file", type=str, required=True, help="Path to the output CSV (id, split)")
+    parser.add_argument("--baseline_file", type=str, default=str(BASELINE_FILE), help="Path to the baseline parquet file")
+    parser.add_argument("--output_file", type=str, default=str(SPLIT_FILE), help="Path to the output CSV (id, split)")
     parser.add_argument("--seed", type=int, default=42)
     return parser.parse_args()
 

@@ -3,12 +3,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from config import BASELINE_FILE, SPLIT_FILE, SPLITS_DIR
+
 
 def get_args():
     parser = argparse.ArgumentParser(description="Setup 1 (baseline): build train/validation/test CSVs for CometKiwi.")
-    parser.add_argument("--data_file", type=str, required=True, help="Path to the baseline parquet file")
-    parser.add_argument("--split_file", type=str, required=True, help="Path to split_ids.csv (id, split)")
-    parser.add_argument("--output_dir", type=str, required=True, help="Folder for train.csv, validation.csv, test.csv")
+    parser.add_argument("--data_file", type=str, default=str(BASELINE_FILE), help="Path to the baseline parquet file")
+    parser.add_argument("--split_file", type=str, default=str(SPLIT_FILE), help="Path to split_ids.csv (id, split)")
+    parser.add_argument("--output_dir", type=str, default=str(SPLITS_DIR / "baseline"), help="Folder for train.csv, validation.csv, test.csv")
     return parser.parse_args()
 
 
@@ -18,6 +20,7 @@ def to_long(df):
     masc = pd.DataFrame({
         "id": df["id"],
         "lang_pair": df["lang_pair"],
+        "source_variant": "baseline",
         "gender": "masc",
         "src": df["source"],
         "mt": df["masc"],
@@ -28,6 +31,7 @@ def to_long(df):
     fem = pd.DataFrame({
         "id": df["id"],
         "lang_pair": df["lang_pair"],
+        "source_variant": "baseline",
         "gender": "fem",
         "src": df["source"],
         "mt": df["fem"],
@@ -36,7 +40,7 @@ def to_long(df):
     })
 
     long_df = pd.concat([masc, fem])
-    long_df = long_df.sort_values(["id", "lang_pair", "gender"]).reset_index(drop=True)
+    long_df = long_df.sort_values(["id", "lang_pair", "source_variant", "gender"]).reset_index(drop=True)
     return long_df
 
 

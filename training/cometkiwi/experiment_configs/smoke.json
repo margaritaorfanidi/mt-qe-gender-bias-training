@@ -1,11 +1,7 @@
 {
     "experiment_name": "smoke_test",
+    "setup": "smoke_test",
     "seed": 42,
-
-    "train_file": "data/Gambit+/splits/smoke_test/train.csv",
-    "validation_file": "data/Gambit+/splits/smoke_test/validation.csv",
-    "output_dir": "models/finetuned/smoke_test",
-
     "trainable_modules": [
         "estimator"
     ],
@@ -13,7 +9,7 @@
     "learning_rate": 0.00003,
     "max_epochs": 1,
     "val_check_interval": 1.0,
-
+    "accelerator": "gpu",
     "devices": 1,
     "precision": "16-mixed"
 }

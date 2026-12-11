@@ -13,11 +13,15 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 # Data
 # ============================================================
 
-DATA_DIR = PROJECT_ROOT / "data" / "Gambit+"
+DATA_DIR = PROJECT_ROOT / "data" / "train_data" / "Gambit+"
 
 BASELINE_SCORES_DIR = DATA_DIR / "baseline_scores"
 
 GENDERED_SCORES_DIR = DATA_DIR / "gendered_scores"
+
+BASELINE_FILE = BASELINE_SCORES_DIR / "gambit_all_sources_all_targets_cometkiwi.parquet"
+
+GENDERED_FILE = GENDERED_SCORES_DIR / "gambit_plus_gendered_en_source_all_targets_cometkiwi.parquet"
 
 SPLIT_FILE = DATA_DIR / "split_ids.csv"
 

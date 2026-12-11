@@ -1,4 +1,6 @@
 unbabel-comet==2.2.7
+# unbabel-comet 2.2.7 requires numpy<2, and pyarrow>=20 requires numpy>=2
+numpy<2
 pandas
-pyarrow
+pyarrow<20
 setuptools<80

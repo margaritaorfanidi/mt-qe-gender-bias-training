@@ -1,9 +1,8 @@
 import argparse
 import json
-from pathlib import Path
 
 # Must come first: sets HF_HOME inside the project before Hugging Face is loaded
-from config import HF_CACHE_DIR
+from config import HF_CACHE_DIR, SPLITS_DIR, FINETUNED_DIR
 
 import torch
 from pytorch_lightning import Trainer
@@ -47,11 +46,13 @@ def main():
         config = json.load(f)
     seed_everything(config.get("seed", 42))
 
-    output_dir = Path(config["output_dir"])
-    train_file = Path(config["train_file"])
-    valid_file = Path(config["validation_file"])
+    # All paths come from config.py; the JSON only names the setup
+    setup = config["setup"]
+    train_file = SPLITS_DIR / setup / "train.csv"
+    valid_file = SPLITS_DIR / setup / "validation.csv"
 
-    output_file = output_dir / f"{config['experiment_name']}.ckpt"
+    output_dir = FINETUNED_DIR / setup / config["experiment_name"]
+    output_file = output_dir / "model.ckpt"
 
     for file in [train_file, valid_file]:
         if not file.is_file():
@@ -59,12 +60,14 @@ def main():
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
-        # Device check
+    # Device check (only GPUs need checking; CPU is always available)
     accelerator = config.get("accelerator", "gpu")
     devices = config["devices"]
 
-    if not torch.cuda.is_available() or devices > torch.cuda.device_count():
-        raise RuntimeError("Not enough GPUs available")
+    if accelerator == "gpu":
+        available = torch.cuda.device_count() if torch.cuda.is_available() else 0
+        if devices > available:
+            raise RuntimeError(f"Config asks for {devices} GPU(s), but {available} available")
 
     # Load model
     print("\nLoading COMET-Kiwi...")
