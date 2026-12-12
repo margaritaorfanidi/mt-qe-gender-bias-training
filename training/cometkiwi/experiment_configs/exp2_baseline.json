@@ -6,11 +6,11 @@
         "layerwise_attention",
         "estimator"
     ],
-    "batch_size": 16,
+    "batch_size": 8,
     "learning_rate": 0.000003,
     "max_epochs": 1,
     "val_check_interval": 1.0,
     "accelerator": "gpu",
-    "devices": 2,
+    "devices": 4,
     "precision": "16-mixed"
 }
