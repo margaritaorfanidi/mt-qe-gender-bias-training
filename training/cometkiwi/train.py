@@ -101,9 +101,7 @@ def main():
     model.hparams.batch_size = config["batch_size"]
     model.hparams.learning_rate = config["learning_rate"]
 
-    trainable = sum(
-        p.numel() for p in model.parameters() if p.requires_grad
-    )
+    trainable = sum(p.numel() for p in model.parameters() if p.requires_grad)
     total = sum(p.numel() for p in model.parameters())
 
     if trainable == 0:
@@ -132,6 +130,13 @@ def main():
 
     trainer.fit(model)
     trainer.save_checkpoint(str(output_file))
+
+    # A copy of the config next to the model, so it stays known what the model
+    # was trained with even if the file in experiment_configs/ changes later.
+    # With several GPUs only the first process writes it.
+    if trainer.is_global_zero:
+        with open(output_dir / "config.json", "w", encoding="utf-8") as f:
+            json.dump(config, f, indent=4)
 
     # Results
     print("\nValidation history:")

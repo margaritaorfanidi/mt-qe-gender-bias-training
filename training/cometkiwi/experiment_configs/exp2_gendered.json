@@ -1,0 +1,16 @@
+{
+    "experiment_name": "attention_estimator_lr3e-6_1epochs",
+    "setup": "gendered",
+    "seed": 42,
+    "trainable_modules": [
+        "layerwise_attention",
+        "estimator"
+    ],
+    "batch_size": 16,
+    "learning_rate": 0.000003,
+    "max_epochs": 1,
+    "val_check_interval": 1.0,
+    "accelerator": "gpu",
+    "devices": 2,
+    "precision": "16-mixed"
+}

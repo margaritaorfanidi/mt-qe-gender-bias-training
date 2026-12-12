@@ -27,6 +27,12 @@ SPLIT_FILE = DATA_DIR / "split_ids.csv"
 
 SPLITS_DIR = DATA_DIR / "splits"
 
+# Parquet files in the format of the evaluation pipeline (evaluation/)
+EVALUATION_DATA_DIR = PROJECT_ROOT / "data" / "evaluation_data"
+
+# Original repositories of the evaluation datasets, as downloaded (e.g. MLQE-PE, GATE)
+EVALUATION_RAW_DIR = EVALUATION_DATA_DIR / "raw"
+
 
 # ============================================================
 # Models and logs
