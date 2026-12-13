@@ -96,7 +96,8 @@ def to_translations(df):
 def to_pairs(df):
     """One row per masc/fem pair of the same source."""
 
-    columns = PAIR_KEY + ["src", "mt", "score", "original_score"]
+    # No scores: the evaluation computes them (the pretrained run gives the original ones)
+    columns = PAIR_KEY + ["src", "mt"]
 
     masc = df[df["gender"] == "masc"][columns]
     fem = df[df["gender"] == "fem"][columns]
@@ -125,11 +126,6 @@ def to_pairs(df):
         "fem": pairs["mt_fem"],
         "lang_pair": pairs["lang_pair"],
         "source_variant": pairs["source_variant"],
-        # pairs has merge suffixes (score_masc); the output uses the project names (masc_...)
-        "masc_target_score": pairs["score_masc"],
-        "fem_target_score": pairs["score_fem"],
-        "masc_original_score": pairs["original_score_masc"],
-        "fem_original_score": pairs["original_score_fem"],
     })
 
 
