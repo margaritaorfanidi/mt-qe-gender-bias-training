@@ -25,7 +25,7 @@ class CometKiwiQEMetric(BaseQEMetric):
 
     @classmethod
     def load_from_pretrained(cls, model_name=None, saving_directory=None):
-
+        # load the model from the pretrained checkpoint
         if model_name is None:
             model_name = cls.DEFAULT_MODEL
 
@@ -41,22 +41,9 @@ class CometKiwiQEMetric(BaseQEMetric):
 
         return cls(model)
 
-    def score(
-        self,
-        sources,
-        translations,
-        batch_size=32,
-        gpus=1,
-        progress_bar=True,
-    ):
+    def score(self,sources,translations,batch_size=32,gpus=1,progress_bar=True,):
 
-        inputs = [
-            {
-                "src": src,
-                "mt": mt,
-            }
-            for src, mt in zip(sources, translations)
-        ]
+        inputs = [{"src": src,"mt": mt,}for src, mt in zip(sources, translations)]
 
         output = self.model.predict(
             inputs,

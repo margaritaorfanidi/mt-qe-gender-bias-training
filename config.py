@@ -15,9 +15,21 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 
 DATA_DIR = PROJECT_ROOT / "data" / "train_data" / "Gambit+"
 
+# Gambit+ as downloaded from Hugging Face, without scores
+GAMBIT_PLUS_FILE = DATA_DIR / "gambit_plus.parquet"
+
 BASELINE_SCORES_DIR = DATA_DIR / "baseline_scores"
 
 GENDERED_SCORES_DIR = DATA_DIR / "gendered_scores"
+
+# English sources with they/them/their, split into chunks for the LLM rewriting
+THEY_SOURCES_DIR = DATA_DIR / "they_sources"
+
+# The LLM output: the they-sources rewritten as female / male (made outside this project)
+REWRITTEN_DIR = THEY_SOURCES_DIR / "rewritten"
+
+# Gambit+ gendered sources (neutral / female / male) with the en-* translations, without scores
+GAMBIT_PLUS_GENDERED_FILE = DATA_DIR / "gambit_plus_gendered.parquet"
 
 BASELINE_FILE = BASELINE_SCORES_DIR / "gambit_all_sources_all_targets_cometkiwi.parquet"
 
