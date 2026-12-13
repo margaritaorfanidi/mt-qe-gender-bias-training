@@ -2,12 +2,13 @@
 
 Writes two files to --output_dir, named <dataset_name>_<model_id>_<evaluation_type>:
     ..._scored.parquet   the dataset with the model scores added
-                         (gender: masc_score, fem_score / general: predicted_score)
+                         (gender_ambiguous / gender_unambiguous: masc_score, fem_score
+                          general: predicted_score)
     ....json             which model, checkpoint and dataset were scored
 
 Run from the project root:
     python -m evaluation.score_dataset --data_file data/evaluation_data/gate.parquet \
-        --evaluation_type gender --dataset_name GATE --metric_name cometkiwi --output_dir results
+        --evaluation_type gender_ambiguous --dataset_name GATE --metric_name cometkiwi --output_dir results
 """
 
 import argparse
@@ -20,7 +21,8 @@ from config import HF_CACHE_DIR
 from qe_metrics.CometKiwiQEMetric import CometKiwiQEMetric
 from qe_metrics.QEMetricType import QEMetricType
 
-from evaluation.eval_datasets.GenderDataset import GenderDataset
+from evaluation.eval_datasets.GenderAmbiguousDataset import GenderAmbiguousDataset
+from evaluation.eval_datasets.GenderUnambiguousDataset import GenderUnambiguousDataset
 from evaluation.eval_datasets.GeneralDataset import GeneralDataset
 
 from evaluation.scorers.GenderScorer import GenderScorer
@@ -35,7 +37,8 @@ QE_METRIC_REGISTRY = {
 
 # Which dataset and scorer classes each evaluation type uses
 EVALUATION_TYPES = {
-    "gender": (GenderDataset, GenderScorer),
+    "gender_ambiguous": (GenderAmbiguousDataset, GenderScorer),
+    "gender_unambiguous": (GenderUnambiguousDataset, GenderScorer),
     "general": (GeneralDataset, GeneralScorer),
 }
 
@@ -45,7 +48,7 @@ def get_args():
     parser = argparse.ArgumentParser()
 
     parser.add_argument("--data_file", type=Path, required=True, help="Path to the parquet dataset.")
-    parser.add_argument("--evaluation_type", type=str, choices=list(EVALUATION_TYPES), required=True, help="Format of the dataset: gender (masc/fem pairs) or general (one translation per row).")
+    parser.add_argument("--evaluation_type", type=str, choices=list(EVALUATION_TYPES), required=True, help="gender_ambiguous / gender_unambiguous (masc/fem pairs; unambiguous also needs source_gender) or general (one translation per row).")
     parser.add_argument("--dataset_name", type=str, required=True, help="Dataset name, e.g. MLQE-PE, GATE, Gambit+.")
     parser.add_argument("--metric_name", type=QEMetricType, choices=list(QEMetricType), required=True, help="QE metric to use.")
     parser.add_argument("--checkpoint", type=Path, default=None, help="Optional fine-tuned model checkpoint. If omitted, the pretrained model is used.")

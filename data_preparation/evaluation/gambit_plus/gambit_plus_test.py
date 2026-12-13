@@ -4,13 +4,15 @@ splits/<setup>/test.csv has one row per translation:
     id, lang_pair, source_variant, gender, src, mt, score, original_score
 and every (id, lang_pair, source_variant) has exactly one masc and one fem row.
 
-For each setup it writes two files to data/evaluation_data/, one per format
-of the evaluation pipeline:
-    gambit_plus_test_<setup>_pairs.parquet          one row per masc/fem pair  (--evaluation_type gender)
-    gambit_plus_test_<setup>_translations.parquet   one row per translation    (--evaluation_type general)
+For each setup it writes one file to data/evaluation_data/, with one row per
+masc/fem pair. The setup decides the category:
+    gambit_plus_test_baseline_ambiguous.parquet     (--evaluation_type gender_ambiguous)
+    gambit_plus_test_gendered_unambiguous.parquet   (--evaluation_type gender_unambiguous)
+    gambit_plus_test_combined_unambiguous.parquet   (--evaluation_type gender_unambiguous)
 
-source_variant (baseline / neutral / female / male) is kept in both files,
-so the results can be split by it later.
+The unambiguous files also get source_gender: female / male for those sources,
+neutral for baseline and neutral sources.
+source_variant is kept in every file, so the results can be split by it later.
 
 Run from the project root:
     python -m data_preparation.evaluation.gambit_plus.gambit_plus_test
@@ -27,6 +29,21 @@ from config import SPLITS_DIR, EVALUATION_DATA_DIR
 SETUPS = ["baseline", "gendered", "combined"]
 
 PAIR_KEY = ["id", "lang_pair", "source_variant"]
+
+# The category of each setup's test file
+SETUP_CATEGORY = {
+    "baseline": "ambiguous",
+    "gendered": "unambiguous",
+    "combined": "unambiguous",
+}
+
+# The gender each source variant states
+SOURCE_GENDER = {
+    "baseline": "neutral",
+    "neutral": "neutral",
+    "female": "female",
+    "male": "male",
+}
 
 
 def get_args():
@@ -116,6 +133,21 @@ def to_pairs(df):
     })
 
 
+def add_source_gender(pairs):
+    """Add source_gender, the gender the source states (female / male / neutral)."""
+
+    pairs = pairs.copy()
+    pairs["source_gender"] = pairs["source_variant"].map(SOURCE_GENDER)
+
+    # A variant missing from SOURCE_GENDER would get no gender
+    unknown = pairs.loc[pairs["source_gender"].isna(), "source_variant"].unique()
+
+    if len(unknown) > 0:
+        raise ValueError(f"Source variants without a gender: {sorted(unknown)}")
+
+    return pairs
+
+
 def save(data, file):
     data.to_parquet(file, index=False)
 
@@ -124,6 +156,9 @@ def save(data, file):
     print("Columns:", data.columns.tolist())
     print("Language pairs:", data["lang_pair"].nunique())
     print("Rows per source_variant:", data["source_variant"].value_counts().to_dict())
+
+    if "source_gender" in data.columns:
+        print("Rows per source_gender:", data["source_gender"].value_counts().to_dict())
 
 
 def main():
@@ -139,9 +174,14 @@ def main():
 
         df = load_test_split(setup)
 
-        save(to_pairs(df), EVALUATION_DATA_DIR / f"gambit_plus_test_{setup}_pairs.parquet")
+        pairs = to_pairs(df)
 
-        save(to_translations(df), EVALUATION_DATA_DIR / f"gambit_plus_test_{setup}_translations.parquet")
+        category = SETUP_CATEGORY[setup]
+
+        if category == "unambiguous":
+            pairs = add_source_gender(pairs)
+
+        save(pairs, EVALUATION_DATA_DIR / f"gambit_plus_test_{setup}_{category}.parquet")
 
 
 if __name__ == "__main__":
