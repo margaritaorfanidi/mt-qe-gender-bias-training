@@ -122,7 +122,7 @@ def main():
         max_epochs=config["max_epochs"],
         val_check_interval=config.get("val_check_interval", 0.1),
         enable_checkpointing=False,
-        enable_progress_bar=False,
+        enable_progress_bar=True,
         logger=False,
         log_every_n_steps=50,
         callbacks=[history],
