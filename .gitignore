@@ -24,5 +24,8 @@ __pycache__/
 /logs/
 lightning_logs/
 
+# Evaluation outputs (scored files and statistics)
+/results/
+
 # Training data
 /data/
