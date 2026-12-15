@@ -7,7 +7,7 @@
 #SBATCH --ntasks-per-node=1          # one task; Lightning starts one process per GPU itself
 #SBATCH --gpus-per-node=2            # must equal "devices" in the config
 #SBATCH --cpus-per-task=16           # 8 per GPU process
-#SBATCH --time=12:00:00
+#SBATCH --time=02:00:00             # exp2 takes about 30 min; a short limit starts sooner in the queue
 #SBATCH --output=logs/%x_%j.out
 
 # Usage, from the project root on MeluXina:
