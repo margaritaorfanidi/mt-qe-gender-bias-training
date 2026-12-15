@@ -4,9 +4,9 @@
 #SBATCH --partition=gpu
 #SBATCH --qos=default
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=2          # must equal "devices" in the config
+#SBATCH --ntasks-per-node=1          # one task; Lightning starts one process per GPU itself
 #SBATCH --gpus-per-node=2            # must equal "devices" in the config
-#SBATCH --cpus-per-task=8
+#SBATCH --cpus-per-task=16           # 8 per GPU process
 #SBATCH --time=12:00:00
 #SBATCH --output=logs/%x_%j.out
 
@@ -29,4 +29,7 @@ export PYTHONUNBUFFERED=1
 echo "Config: $CONFIG_FILE"
 cat "$CONFIG_FILE"
 
-srun python -m training.cometkiwi.train --config_file "$CONFIG_FILE"
+# Lightning ignores Slurm when the job name is "interactive", so it starts the
+# GPU processes itself and each one sees all the GPUs.
+export SLURM_JOB_NAME=interactive
+python -m training.cometkiwi.train --config_file "$CONFIG_FILE"
