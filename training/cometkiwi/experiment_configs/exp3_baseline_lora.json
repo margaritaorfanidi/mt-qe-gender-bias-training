@@ -1,0 +1,26 @@
+{
+    "experiment_name": "lora_r16_attention_estimator_lr3e-6_1epochs",
+    "setup": "baseline",
+    "seed": 42,
+    "trainable_modules": [
+        "layerwise_attention",
+        "estimator"
+    ],
+    "lora": {
+        "r": 16,
+        "alpha": 32,
+        "dropout": 0.1,
+        "target_modules": [
+            "query",
+            "value"
+        ]
+    },
+    "encoder_learning_rate": 0.0001,
+    "batch_size": 16,
+    "learning_rate": 0.000003,
+    "max_epochs": 1,
+    "val_check_interval": 1.0,
+    "accelerator": "gpu",
+    "devices": 2,
+    "precision": "16-mixed"
+}

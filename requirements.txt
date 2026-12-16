@@ -4,3 +4,6 @@ numpy<2
 pandas
 pyarrow<20
 setuptools<80
+# LoRA adapters in the encoder (training with a "lora" section in the config).
+# Pinned: newer peft drops support for transformers < 5.6, which COMET 2.2.7 needs
+peft==0.22.0

@@ -36,6 +36,19 @@ class ValidationHistory(Callback):
         self.history.append(row)
 
 
+# LoRA: small trainable matrices next to the frozen encoder weights.
+# peft is imported here, so runs without "lora" in the config do not need it.
+def add_lora(model, lora):
+    from peft import LoraConfig, get_peft_model
+
+    lora_config = LoraConfig(
+        r=lora["r"],
+        lora_alpha=lora["alpha"],
+        lora_dropout=lora["dropout"],
+        target_modules=lora["target_modules"],
+    )
+    model.encoder.model = get_peft_model(model.encoder.model, lora_config)
+
 
 def main():
 
@@ -83,6 +96,15 @@ def main():
     for param in model.parameters():
         param.requires_grad = False
 
+    # LoRA in the encoder (only if the config has a "lora" section)
+    if "lora" in config:
+        add_lora(model, config["lora"])
+
+    # COMET trains the encoder with its own learning rate (1e-6 in CometKiwi),
+    # too small for LoRA, so the config can set it
+    if "encoder_learning_rate" in config:
+        model.hparams.encoder_learning_rate = config["encoder_learning_rate"]
+
     # Unfreeze selected modules
     for name in config["trainable_modules"]:
         if not hasattr(model, name):
@@ -129,6 +151,12 @@ def main():
     )
 
     trainer.fit(model)
+
+    # Put the LoRA weights into the encoder, so the checkpoint has the usual
+    # COMET format and the evaluation loads it like any other model
+    if "lora" in config:
+        model.encoder.model = model.encoder.model.merge_and_unload()
+
     trainer.save_checkpoint(str(output_file))
 
     # A copy of the config next to the model, so it stays known what the model
