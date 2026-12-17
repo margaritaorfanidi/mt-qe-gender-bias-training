@@ -19,6 +19,7 @@ import torch
 from config import HF_CACHE_DIR
 
 from qe_metrics.CometKiwiQEMetric import CometKiwiQEMetric
+from qe_metrics.MetricXQEMetric import MetricXQEMetric
 from qe_metrics.QEMetricType import QEMetricType
 
 from evaluation.eval_datasets.GenderAmbiguousDataset import GenderAmbiguousDataset
@@ -33,6 +34,7 @@ from evaluation.save_results import save_experiment_json
 
 QE_METRIC_REGISTRY = {
     QEMetricType.COMET_KIWI: CometKiwiQEMetric,
+    QEMetricType.METRICX_24: MetricXQEMetric,
 }
 
 # Which dataset and scorer classes each evaluation type uses

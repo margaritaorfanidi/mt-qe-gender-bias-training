@@ -27,5 +27,8 @@ lightning_logs/
 # Evaluation outputs (scored files and statistics)
 /results/
 
+# External repos cloned next to the code (e.g. google-research/metricx)
+/external/
+
 # Training data
 /data/
