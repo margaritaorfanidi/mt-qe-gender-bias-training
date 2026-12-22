@@ -1,18 +1,15 @@
-from comet import (
-    download_model,
-    load_from_checkpoint as comet_load_from_checkpoint,
-)
-from comet.models import UnifiedMetric
-
 from .BaseQEMetric import BaseQEMetric
 
 
+# comet is imported inside the load functions, so this file can be imported
+# in an environment without comet (e.g. the MetricX venv)
 class CometKiwiQEMetric(BaseQEMetric):
 
     DEFAULT_MODEL = "Unbabel/wmt22-cometkiwi-da"
 
     @classmethod
     def load_from_checkpoint(cls, model_path):
+        from comet.models import UnifiedMetric
 
         model = UnifiedMetric.load_from_checkpoint(
             model_path,
@@ -25,6 +22,11 @@ class CometKiwiQEMetric(BaseQEMetric):
 
     @classmethod
     def load_from_pretrained(cls, model_name=None, saving_directory=None):
+        from comet import (
+            download_model,
+            load_from_checkpoint as comet_load_from_checkpoint,
+        )
+
         # load the model from the pretrained checkpoint
         if model_name is None:
             model_name = cls.DEFAULT_MODEL
