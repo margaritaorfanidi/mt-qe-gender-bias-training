@@ -5,6 +5,7 @@ from pathlib import Path
 def save_experiment_json(
     output_file,
     experiment_name,
+    metric_name,
     model_name,
     dataset_name,
     evaluation_type,
@@ -20,6 +21,7 @@ def save_experiment_json(
 
     result = {
         "experiment_name": experiment_name,
+        "metric_name": metric_name,
         "model_name": model_name,
         "checkpoint": (
             str(checkpoint)

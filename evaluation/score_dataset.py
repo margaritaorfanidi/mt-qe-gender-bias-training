@@ -145,6 +145,7 @@ def main():
     save_experiment_json(
         output_file=json_file,
         experiment_name=experiment_name,
+        metric_name=args.metric_name.value,
         model_name=model_id,
         dataset_name=args.dataset_name,
         evaluation_type=args.evaluation_type,
