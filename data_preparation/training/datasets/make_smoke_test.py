@@ -8,7 +8,7 @@ from config import SPLITS_DIR
 
 def get_args():
     parser = argparse.ArgumentParser(description="Smoke test: a small sample of an existing setup, to check that training runs end to end.")
-    parser.add_argument("--source_setup", type=str, default="baseline", help="Setup to sample from (folder in splits/)")
+    parser.add_argument("--source_setup", type=str, default="en_ambiguous", help="Setup to sample from (folder in splits/)")
     parser.add_argument("--output_dir", type=str, default=str(SPLITS_DIR / "smoke_test"), help="Folder for train.csv, validation.csv")
     parser.add_argument("--n_train", type=int, default=500, help="Number of (id, lang_pair) pairs for train")
     parser.add_argument("--n_validation", type=int, default=100, help="Number of (id, lang_pair) pairs for validation")

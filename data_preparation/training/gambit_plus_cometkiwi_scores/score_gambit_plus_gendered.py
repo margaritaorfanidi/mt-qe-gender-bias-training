@@ -5,26 +5,26 @@ Reads GAMBIT_PLUS_GENDERED_FILE (made by build_gendered_sources.py). The source
 language is always English: only the English they-sources were rewritten.
 
 Every row (one source variant: neutral / female / male) gets the same score
-columns as the baseline:
+columns as Gambit+ (score_gambit_plus.py):
     masc_score, fem_score, score_diff, abs_score_diff, score_mean
 
-Writes GENDERED_SCORES_DIR/gambit_plus_gendered_<en-xx>_cometkiwi.parquet
+Writes GAMBIT_PLUS_COMETKIWI_SCORES_DIR/gambit_plus_gendered_<en-xx>_cometkiwi.parquet
 
 Run from the project root:
-    python -m data_preparation.training.gendered_scores.score_gambit_plus_gendered_with_cometkiwi --target_language el
+    python -m data_preparation.training.gambit_plus_cometkiwi_scores.score_gambit_plus_gendered --target_language el
 """
 import argparse
 from pathlib import Path
 
 import pandas as pd
 
-from config import HF_CACHE_DIR, GAMBIT_PLUS_GENDERED_FILE, GENDERED_SCORES_DIR
+from config import HF_CACHE_DIR, GAMBIT_PLUS_GENDERED_FILE, GAMBIT_PLUS_COMETKIWI_SCORES_DIR
 
 from qe_metrics.CometKiwiQEMetric import CometKiwiQEMetric
 from utils.utils import get_gpu_count, validate_parquet, show_example, validate_inputs
 
-# Same scoring as the baseline, so the two files have the same score columns
-from data_preparation.training.baseline_scores.score_gambit_plus_with_cometkiwi import score_data
+# Same scoring as Gambit+, so the two files have the same score columns
+from data_preparation.training.gambit_plus_cometkiwi_scores.score_gambit_plus import score_data
 
 
 SOURCE_LANGUAGE = "en"
@@ -35,7 +35,7 @@ def get_args():
     parser.add_argument("--target_language", type=str, required=True, help="Target language")
     parser.add_argument("--input_file", type=Path, default=GAMBIT_PLUS_GENDERED_FILE, help="Gambit+ gendered parquet file")
     parser.add_argument("--batch_size", type=int, default=32, help="Batch size for scoring")
-    parser.add_argument("--output_dir", type=Path, default=GENDERED_SCORES_DIR, help="Directory for gendered scores")
+    parser.add_argument("--output_dir", type=Path, default=GAMBIT_PLUS_COMETKIWI_SCORES_DIR, help="Directory for the scores")
 
     return parser.parse_args()
 

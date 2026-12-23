@@ -53,7 +53,7 @@ def get_args():
     parser.add_argument("--evaluation_type", type=str, choices=list(EVALUATION_TYPES), required=True, help="gender_ambiguous / gender_unambiguous (masc/fem pairs; unambiguous also needs source_gender) or general (one translation per row).")
     parser.add_argument("--dataset_name", type=str, required=True, help="Dataset name, e.g. MLQE-PE, GATE, Gambit+.")
     parser.add_argument("--metric_name", type=QEMetricType, choices=list(QEMetricType), required=True, help="QE metric to use.")
-    parser.add_argument("--checkpoint", type=Path, default=None, help="Optional fine-tuned model checkpoint. If omitted, the pretrained model is used.")
+    parser.add_argument("--checkpoint", type=Path, default=None, help="Optional fine-tuned model checkpoint. If omitted, the model without fine-tuning is used.")
     parser.add_argument("--batch_size", type=int, default=32)
     parser.add_argument("--output_dir", type=Path, required=True, help="Directory to save the scored dataset.")
 
@@ -87,13 +87,13 @@ def load_metric(metric_type, checkpoint=None):
 
         qe_metric = qe_metric_class.load_from_checkpoint(checkpoint)
 
-        # train.py saves every model as FINETUNED_DIR/<setup>/<experiment_name>/model.ckpt,
+        # train.py saves every model as FINETUNED_DIR/<setup>/<experiment_name>_<date>_<time>/model.ckpt,
         # so the file name is always "model": the two folders tell the models apart
         model_id = f"{checkpoint.parent.parent.name}_{checkpoint.parent.name}"
 
     else:
 
-        print(f"\nLoading pretrained {metric_type.value}...")
+        print(f"\nLoading {metric_type.value} without fine-tuning...")
 
         # Same folder as training, so the model already downloaded there is reused
         qe_metric = qe_metric_class.load_from_pretrained(saving_directory=HF_CACHE_DIR)

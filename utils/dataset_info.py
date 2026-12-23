@@ -5,7 +5,7 @@ files and the scored results: each section is printed only if the file has the c
 
 Run from the project root:
     python -m utils.dataset_info data/evaluation_data/gate.parquet
-    python -m utils.dataset_info "data/train_data/Gambit+/splits/gendered/train.csv"
+    python -m utils.dataset_info "data/train_data/gambit_plus/splits/en_gendered/train.csv"
 """
 
 import argparse

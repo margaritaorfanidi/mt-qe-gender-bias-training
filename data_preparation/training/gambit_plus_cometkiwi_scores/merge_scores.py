@@ -1,19 +1,18 @@
 """
 Merge the COMET-Kiwi scores of all language pairs into one file.
 
---dataset baseline
-    reads  BASELINE_SCORES_DIR/gambit_<src>-<tgt>_cometkiwi.parquet       (3 source x 11 target = 33 files)
-    writes BASELINE_FILE
---dataset gendered
-    reads  GENDERED_SCORES_DIR/gambit_plus_gendered_en-<tgt>_cometkiwi.parquet   (11 files)
-    writes GENDERED_FILE
+--dataset gambit_plus
+    reads  GAMBIT_PLUS_COMETKIWI_SCORES_DIR/gambit_plus_<src>-<tgt>_cometkiwi.parquet           (3 source x 11 target = 33 files)
+    writes GAMBIT_PLUS_COMETKIWI_FILE
+--dataset gambit_plus_gendered
+    reads  GAMBIT_PLUS_COMETKIWI_SCORES_DIR/gambit_plus_gendered_en-<tgt>_cometkiwi.parquet     (11 files)
+    writes GAMBIT_PLUS_GENDERED_COMETKIWI_FILE
 
-The score files are written by baseline_scores/score_gambit_plus_with_cometkiwi.py
-and gendered_scores/score_gambit_plus_gendered_with_cometkiwi.py.
+The score files are written by score_gambit_plus.py and score_gambit_plus_gendered.py.
 
 Run from the project root:
-    python -m data_preparation.training.merge_scores --dataset baseline
-    python -m data_preparation.training.merge_scores --dataset gendered
+    python -m data_preparation.training.gambit_plus_cometkiwi_scores.merge_scores --dataset gambit_plus
+    python -m data_preparation.training.gambit_plus_cometkiwi_scores.merge_scores --dataset gambit_plus_gendered
 """
 import argparse
 from pathlib import Path
@@ -21,10 +20,9 @@ from pathlib import Path
 import pandas as pd
 
 from config import (
-    BASELINE_FILE,
-    BASELINE_SCORES_DIR,
-    GENDERED_FILE,
-    GENDERED_SCORES_DIR,
+    GAMBIT_PLUS_COMETKIWI_FILE,
+    GAMBIT_PLUS_COMETKIWI_SCORES_DIR,
+    GAMBIT_PLUS_GENDERED_COMETKIWI_FILE,
     SOURCE_LANGUAGES,
     TARGET_LANGUAGES,
 )
@@ -34,18 +32,18 @@ from utils.utils import validate_parquet
 # For each dataset: where its score files are, how they are named,
 # which source languages it has and where the merged file goes
 DATASETS = {
-    "baseline": {
-        "input_dir": BASELINE_SCORES_DIR,
-        "file_prefix": "gambit",
+    "gambit_plus": {
+        "input_dir": GAMBIT_PLUS_COMETKIWI_SCORES_DIR,
+        "file_prefix": "gambit_plus",
         "source_languages": SOURCE_LANGUAGES,
-        "output_file": BASELINE_FILE,
+        "output_file": GAMBIT_PLUS_COMETKIWI_FILE,
     },
-    "gendered": {
-        "input_dir": GENDERED_SCORES_DIR,
+    "gambit_plus_gendered": {
+        "input_dir": GAMBIT_PLUS_COMETKIWI_SCORES_DIR,
         "file_prefix": "gambit_plus_gendered",
         # Only the English sources were rewritten as female / male
         "source_languages": ("en",),
-        "output_file": GENDERED_FILE,
+        "output_file": GAMBIT_PLUS_GENDERED_COMETKIWI_FILE,
     },
 }
 
@@ -53,7 +51,7 @@ DATASETS = {
 def get_args():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", type=str, choices=list(DATASETS), required=True, help="Which scores to merge")
-    parser.add_argument("--output_file", type=Path, default=None, help="Merged parquet file (default: BASELINE_FILE / GENDERED_FILE)")
+    parser.add_argument("--output_file", type=Path, default=None, help="Merged parquet file (default: GAMBIT_PLUS_COMETKIWI_FILE / GAMBIT_PLUS_GENDERED_COMETKIWI_FILE)")
 
     return parser.parse_args()
 

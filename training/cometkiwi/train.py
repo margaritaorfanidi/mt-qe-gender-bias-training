@@ -1,5 +1,7 @@
 import argparse
 import json
+import os
+from datetime import datetime
 
 # Must come first: sets HF_HOME inside the project before Hugging Face is loaded
 from config import HF_CACHE_DIR, SPLITS_DIR, FINETUNED_DIR
@@ -64,7 +66,13 @@ def main():
     train_file = SPLITS_DIR / setup / "train.csv"
     valid_file = SPLITS_DIR / setup / "validation.csv"
 
-    output_dir = FINETUNED_DIR / setup / config["experiment_name"]
+    # The date and time of the training in the folder name, e.g.
+    # models/finetuned/en_ambiguous/cometkiwi_attention_estimator_lr3e-6_1epochs_2026-12-23_1530/
+    # With several GPUs Lightning starts the other processes later and they run this
+    # script again: they take the time of the first process from the environment,
+    # so all of them use the same folder
+    timestamp = os.environ.setdefault("TRAINING_TIMESTAMP", datetime.now().strftime("%Y-%m-%d_%H%M"))
+    output_dir = FINETUNED_DIR / setup / f"{config['experiment_name']}_{timestamp}"
     output_file = output_dir / "model.ckpt"
 
     for file in [train_file, valid_file]:

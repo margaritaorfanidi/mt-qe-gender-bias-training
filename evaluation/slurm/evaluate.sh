@@ -13,10 +13,13 @@
 # Scores all evaluation datasets with one model, then computes the main metrics of each.
 #
 # Usage, from the project root on MeluXina:
-#   pretrained model:
+#   CometKiwi without fine-tuning (results in results/cometkiwi/):
 #     sbatch evaluation/slurm/evaluate.sh
 #   fine-tuned model (path as train.py saves it):
-#     sbatch evaluation/slurm/evaluate.sh models/finetuned/baseline/attention_estimator_lr3e-6_1epochs/model.ckpt
+#     sbatch evaluation/slurm/evaluate.sh models/finetuned/en_ambiguous/cometkiwi_attention_estimator_lr3e-6_1epochs_2026-12-23_1530/model.ckpt
+#
+# Gambit+: a fine-tuned model is scored on the test split of the setup it was trained on
+# (the first folder after models/finetuned/); CometKiwi without fine-tuning on all of them.
 
 CHECKPOINT=$1
 
@@ -30,15 +33,18 @@ DATA_DIR=data/evaluation_data
 
 # One results folder per model
 if [ -z "$CHECKPOINT" ]; then
-    OUTPUT_DIR=results/pretrained
+    OUTPUT_DIR=results/cometkiwi                   # CometKiwi without fine-tuning
     CHECKPOINT_ARG=""
+    GAMBIT_SETUPS="en_ambiguous en_gendered"
 else
-    MODEL_DIR=${CHECKPOINT#models/finetuned/}      # baseline/attention_estimator_lr3e-6_1epochs/model.ckpt
-    OUTPUT_DIR=results/${MODEL_DIR%/model.ckpt}    # results/baseline/attention_estimator_lr3e-6_1epochs
+    # The part after models/finetuned/ (also when CHECKPOINT is the full path, as train.py prints it)
+    MODEL_DIR=${CHECKPOINT#*models/finetuned/}     # en_ambiguous/cometkiwi_attention_estimator_lr3e-6_1epochs_2026-12-23_1530/model.ckpt
+    OUTPUT_DIR=results/${MODEL_DIR%/model.ckpt}    # results/en_ambiguous/cometkiwi_attention_estimator_lr3e-6_1epochs_2026-12-23_1530
     CHECKPOINT_ARG="--checkpoint $CHECKPOINT"
+    GAMBIT_SETUPS=${MODEL_DIR%%/*}                 # en_ambiguous
 fi
 
-echo "Checkpoint: ${CHECKPOINT:-pretrained}"
+echo "Checkpoint: ${CHECKPOINT:-none (CometKiwi without fine-tuning)}"
 echo "Results: $OUTPUT_DIR"
 
 # score <file in DATA_DIR> <dataset name> <evaluation type>
@@ -57,9 +63,17 @@ score gate.parquet                                  GATE                       g
 score mt_geneval_context.parquet                    MT-GenEval-context         gender_ambiguous
 score mt_geneval_counterfactual.parquet             MT-GenEval-counterfactual  gender_unambiguous
 score mlqe_pe.parquet                               MLQE-PE                    general
-score gambit_plus_test_baseline_ambiguous.parquet   Gambit+_baseline           gender_ambiguous
-score gambit_plus_test_gendered_unambiguous.parquet Gambit+_gendered           gender_unambiguous
-score gambit_plus_test_combined_unambiguous.parquet Gambit+_combined           gender_unambiguous
+
+# Gambit+ test of the setup (made by data_preparation/evaluation/gambit_plus/gambit_plus_test.py)
+for SETUP in $GAMBIT_SETUPS; do
+    case $SETUP in
+        en_ambiguous) EVALUATION_TYPE=gender_ambiguous ;;
+        en_gendered)  EVALUATION_TYPE=gender_unambiguous ;;
+        *) echo -e "\nNo Gambit+ test for setup $SETUP"; continue ;;
+    esac
+
+    score gambit_plus_test_$SETUP.parquet Gambit+_$SETUP $EVALUATION_TYPE
+done
 
 # Main metrics of each scored file
 echo -e "\n===== Statistics ====="

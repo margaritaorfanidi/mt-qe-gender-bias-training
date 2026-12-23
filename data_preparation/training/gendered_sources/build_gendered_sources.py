@@ -12,7 +12,7 @@ from Gambit+. One row per source variant and language pair:
     id | lang_pair | source_variant | source | masc | fem | ISCO_NAME | meta_domain | meta_doc_id
 
 Run from the project root:
-    python -m data_preparation.training.gendered_scores.build_gendered_sources
+    python -m data_preparation.training.gendered_sources.build_gendered_sources
 """
 import argparse
 from pathlib import Path

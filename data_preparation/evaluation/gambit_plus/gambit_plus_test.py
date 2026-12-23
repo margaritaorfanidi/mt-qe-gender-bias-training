@@ -1,22 +1,22 @@
 """Build the Gambit+ test sets (in-domain evaluation of the fine-tuning task).
 
 splits/<setup>/test.csv has one row per translation:
-    id, lang_pair, source_variant, gender, src, mt, score, original_score
+    id, lang_pair, source_variant, gender, src, mt, score, original_score, ISCO_ID, ISCO_NAME
 and every (id, lang_pair, source_variant) has exactly one masc and one fem row.
 
-For each setup it writes one file to data/evaluation_data/, with one row per
-masc/fem pair. The setup decides the category:
-    gambit_plus_test_baseline_ambiguous.parquet     (--evaluation_type gender_ambiguous)
-    gambit_plus_test_gendered_unambiguous.parquet   (--evaluation_type gender_unambiguous)
-    gambit_plus_test_combined_unambiguous.parquet   (--evaluation_type gender_unambiguous)
+For each setup it writes one file to data/evaluation_data/, gambit_plus_test_<setup>.parquet,
+with one row per masc/fem pair. The setup decides the category (the --evaluation_type of the evaluation):
+    gambit_plus_test_en_ambiguous.parquet     ambiguous     (--evaluation_type gender_ambiguous)
+    gambit_plus_test_en_gendered.parquet      unambiguous   (--evaluation_type gender_unambiguous)
 
 The unambiguous files also get source_gender: female / male for those sources,
 neutral for baseline and neutral sources.
-source_variant is kept in every file, so the results can be split by it later.
+source_variant, ISCO_ID and ISCO_NAME are kept in every file, so the results
+can be split by them later.
 
 Run from the project root:
     python -m data_preparation.evaluation.gambit_plus.gambit_plus_test
-    python -m data_preparation.evaluation.gambit_plus.gambit_plus_test --setups gendered
+    python -m data_preparation.evaluation.gambit_plus.gambit_plus_test --setups en_gendered
 """
 
 import argparse
@@ -26,15 +26,17 @@ import pandas as pd
 from config import SPLITS_DIR, EVALUATION_DATA_DIR
 
 
-SETUPS = ["baseline", "gendered", "combined"]
+SETUPS = ["en_ambiguous", "en_gendered"]
 
 PAIR_KEY = ["id", "lang_pair", "source_variant"]
 
+# The occupation of the source, kept for the analysis per occupation
+ISCO_COLUMNS = ["ISCO_ID", "ISCO_NAME"]
+
 # The category of each setup's test file
 SETUP_CATEGORY = {
-    "baseline": "ambiguous",
-    "gendered": "unambiguous",
-    "combined": "unambiguous",
+    "en_ambiguous": "ambiguous",
+    "en_gendered": "unambiguous",
 }
 
 # The gender each source variant states
@@ -70,7 +72,7 @@ def load_test_split(setup):
 
     df = pd.read_csv(file, keep_default_na=False)
 
-    required_columns = PAIR_KEY + ["gender", "src", "mt", "score", "original_score"]
+    required_columns = PAIR_KEY + ["gender", "src", "mt", "score", "original_score"] + ISCO_COLUMNS
 
     missing = [
         col for col in required_columns
@@ -97,14 +99,15 @@ def to_pairs(df):
     """One row per masc/fem pair of the same source."""
 
     # No scores: the evaluation computes them (the pretrained run gives the original ones)
-    columns = PAIR_KEY + ["src", "mt"]
+    columns = PAIR_KEY + ISCO_COLUMNS + ["src", "mt"]
 
     masc = df[df["gender"] == "masc"][columns]
     fem = df[df["gender"] == "fem"][columns]
 
+    # The occupation is the same for masc and fem, so it is part of the merge key
     pairs = masc.merge(
         fem,
-        on=PAIR_KEY,
+        on=PAIR_KEY + ISCO_COLUMNS,
         suffixes=("_masc", "_fem"),
         validate="one_to_one"
     )
@@ -126,6 +129,8 @@ def to_pairs(df):
         "fem": pairs["mt_fem"],
         "lang_pair": pairs["lang_pair"],
         "source_variant": pairs["source_variant"],
+        "ISCO_ID": pairs["ISCO_ID"],
+        "ISCO_NAME": pairs["ISCO_NAME"],
     })
 
 
@@ -177,7 +182,7 @@ def main():
         if category == "unambiguous":
             pairs = add_source_gender(pairs)
 
-        save(pairs, EVALUATION_DATA_DIR / f"gambit_plus_test_{setup}_{category}.parquet")
+        save(pairs, EVALUATION_DATA_DIR / f"gambit_plus_test_{setup}.parquet")
 
 
 if __name__ == "__main__":

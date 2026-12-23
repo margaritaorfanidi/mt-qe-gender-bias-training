@@ -4,8 +4,8 @@
 #SBATCH --partition=gpu
 #SBATCH --qos=default
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=1          # must equal "devices" in smoke.json
-#SBATCH --gpus-per-node=1            # must equal "devices" in smoke.json
+#SBATCH --ntasks-per-node=1          # must equal "devices" in smoke_test.json
+#SBATCH --gpus-per-node=1            # must equal "devices" in smoke_test.json
 #SBATCH --cpus-per-task=8
 #SBATCH --time=01:00:00
 #SBATCH --output=logs/%x_%j.out
@@ -25,4 +25,4 @@ source .venv/bin/activate
 
 python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
 
-srun python -m training.cometkiwi.train --config_file training/cometkiwi/experiment_configs/smoke.json
+srun python -m training.cometkiwi.train --config_file training/cometkiwi/experiment_configs/smoke_test.json

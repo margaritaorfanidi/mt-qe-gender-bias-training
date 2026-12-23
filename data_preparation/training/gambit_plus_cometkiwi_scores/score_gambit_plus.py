@@ -1,6 +1,10 @@
 
 # This script calculates COMET-Kiwi scores for the Gambit+ dataset translations.
 # It reads Gambit+ from GAMBIT_PLUS_FILE (made by data_preparation/training/gambit_plus.py).
+# Writes GAMBIT_PLUS_COMETKIWI_SCORES_DIR/gambit_plus_<src>-<tgt>_cometkiwi.parquet
+#
+# Run from the project root:
+#     python -m data_preparation.training.gambit_plus_cometkiwi_scores.score_gambit_plus --source_language en --target_language el
 import argparse
 from pathlib import Path
 
@@ -10,7 +14,7 @@ import torch
 from config import (
     HF_CACHE_DIR,
     GAMBIT_PLUS_FILE,
-    BASELINE_SCORES_DIR,
+    GAMBIT_PLUS_COMETKIWI_SCORES_DIR,
 )
 
 from qe_metrics.CometKiwiQEMetric import CometKiwiQEMetric
@@ -23,7 +27,7 @@ def get_args():
     parser.add_argument("--target_language", type=str,required=True, help="Target language")
     parser.add_argument("--input_file", type=Path, default=GAMBIT_PLUS_FILE, help="Gambit+ parquet file")
     parser.add_argument("--batch_size", type=int, default=32, help="Batch size for scoring")
-    parser.add_argument("--output_dir", type=Path, default=BASELINE_SCORES_DIR, help="Directory for baseline scores")
+    parser.add_argument("--output_dir", type=Path, default=GAMBIT_PLUS_COMETKIWI_SCORES_DIR, help="Directory for the scores")
 
     return parser.parse_args()
 
@@ -86,7 +90,7 @@ def main():
     output_dir = args.output_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    final_file = output_dir / f"gambit_{language_pair}_cometkiwi.parquet"
+    final_file = output_dir / f"gambit_plus_{language_pair}_cometkiwi.parquet"
 
     # Data before the model: a problem with the data shows up before the slow model load
     df = load_gambit_plus(args.input_file, language_pair)

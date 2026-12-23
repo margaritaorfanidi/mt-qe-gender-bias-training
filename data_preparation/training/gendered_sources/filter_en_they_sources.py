@@ -15,7 +15,7 @@ Writes to THEY_SOURCES_DIR:
     ...
 
 Run from the project root:
-    python -m data_preparation.training.gendered_scores.filter_en_they_sources
+    python -m data_preparation.training.gendered_sources.filter_en_they_sources
 """
 import argparse
 from pathlib import Path
