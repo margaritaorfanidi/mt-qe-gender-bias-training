@@ -65,14 +65,17 @@ score mt_geneval_counterfactual.parquet             MT-GenEval-counterfactual  g
 score mlqe_pe.parquet                               MLQE-PE                    general
 
 # Gambit+ test of the setup (made by data_preparation/evaluation/gambit_plus/gambit_plus_test.py)
+# (en_gendered_noflip has the same test pairs as en_gendered, so it uses that test)
 for SETUP in $GAMBIT_SETUPS; do
+    TEST_SETUP=$SETUP
     case $SETUP in
-        en_ambiguous) EVALUATION_TYPE=gender_ambiguous ;;
-        en_gendered)  EVALUATION_TYPE=gender_unambiguous ;;
+        en_ambiguous)       EVALUATION_TYPE=gender_ambiguous ;;
+        en_gendered)        EVALUATION_TYPE=gender_unambiguous ;;
+        en_gendered_noflip) EVALUATION_TYPE=gender_unambiguous; TEST_SETUP=en_gendered ;;
         *) echo -e "\nNo Gambit+ test for setup $SETUP"; continue ;;
     esac
 
-    score gambit_plus_test_$SETUP.parquet Gambit+_$SETUP $EVALUATION_TYPE
+    score gambit_plus_test_$TEST_SETUP.parquet Gambit+_$TEST_SETUP $EVALUATION_TYPE
 done
 
 # Main metrics of each scored file
