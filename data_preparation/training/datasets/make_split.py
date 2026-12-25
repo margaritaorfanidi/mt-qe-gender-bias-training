@@ -6,14 +6,15 @@ a source stay in the same split. Within every ISCO_ID the ids are shuffled and
 split 80 / 10 / 10, with at least one id in validation and one in test, so every
 occupation appears in all three splits.
 
-The same ids are used for both datasets (en_ambiguous and en_gendered).
+The same ids are used for all datasets (en_ambiguous, en_gendered, en_gendered_noflip).
 
 Writes:
     SPLIT_FILE                                          id | ISCO_ID | split
     SPLITS_DIR/en_ambiguous/train.csv, validation.csv, test.csv
     SPLITS_DIR/en_gendered/train.csv, validation.csv, test.csv
+    SPLITS_DIR/en_gendered_noflip/train.csv, validation.csv, test.csv
 
-Run after build_en_ambiguous and build_en_gendered, from the project root:
+Run after build_en_ambiguous, build_en_gendered and build_en_gendered_noflip, from the project root:
     python -m data_preparation.training.datasets.make_split
 """
 import argparse
@@ -22,13 +23,14 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from config import EN_AMBIGUOUS_FILE, EN_GENDERED_FILE, SPLIT_FILE, SPLITS_DIR
+from config import EN_AMBIGUOUS_FILE, EN_GENDERED_FILE, EN_GENDERED_NOFLIP_FILE, SPLIT_FILE, SPLITS_DIR
 
 
 # Setup name (folder in SPLITS_DIR) -> dataset file
 DATASETS = {
     "en_ambiguous": EN_AMBIGUOUS_FILE,
     "en_gendered": EN_GENDERED_FILE,
+    "en_gendered_noflip": EN_GENDERED_NOFLIP_FILE,
 }
 
 SPLITS = ["train", "validation", "test"]

@@ -1,0 +1,17 @@
+{
+    "experiment_name": "cometkiwi_pair0.01_attention_estimator_lr3e-6_1epochs",
+    "setup": "en_gendered",
+    "seed": 42,
+    "trainable_modules": [
+        "layerwise_attention",
+        "estimator"
+    ],
+    "pair_loss_weight": 0.01,
+    "batch_size": 32,
+    "learning_rate": 0.000003,
+    "max_epochs": 1,
+    "val_check_interval": 1.0,
+    "accelerator": "gpu",
+    "devices": 1,
+    "precision": "16-mixed"
+}

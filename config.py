@@ -45,6 +45,9 @@ EN_AMBIGUOUS_FILE = DATASETS_DIR / "en_ambiguous.csv"
 # Dataset en_gendered: the English sources without a gendered version + the gendered sources
 EN_GENDERED_FILE = DATASETS_DIR / "en_gendered.csv"
 
+# Dataset en_gendered_noflip: as en_gendered, but the female / male sources keep the CometKiwi scores
+EN_GENDERED_NOFLIP_FILE = DATASETS_DIR / "en_gendered_noflip.csv"
+
 # Split of the datasets by id, stratified by ISCO_ID (id, ISCO_ID, split)
 SPLIT_FILE = DATASETS_DIR / "split_ids_isco.csv"
 
