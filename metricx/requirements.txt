@@ -1,0 +1,12 @@
+# Environment of MetricX (.venv-metricx), separate from the one of CometKiwi (cometkiwi/requirements.txt).
+# The metricx repo asks for transformers 4.30.2, which has no ready packages for the
+# Python 3.12 of MeluXina, so a newer version is used
+torch
+transformers==4.57.6
+sentencepiece==0.2.3
+# Needed by the fast tokenizer with this sentencepiece (COMET allows only protobuf<5)
+protobuf>=5.26
+pandas
+pyarrow
+scipy
+tqdm

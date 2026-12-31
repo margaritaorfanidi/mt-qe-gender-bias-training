@@ -1,6 +1,6 @@
 """MetricX-24 (Google) as a QE metric, with the same interface as CometKiwiQEMetric.
 
-It runs in the same environment as COMET (transformers 4.57), with the metricx repo
+It runs in its own environment (metricx/requirements.txt), with the metricx repo
 (https://github.com/google-research/metricx, cloned into external/metricx) on
 PYTHONPATH, for the model class metricx24.models.MT5ForRegression.
 
@@ -90,6 +90,8 @@ class MetricXQEMetric(BaseQEMetric):
                 output = self.model(
                     input_ids=batch["input_ids"].to(device),
                     attention_mask=batch["attention_mask"].to(device),
+                    # One decoder step, so no cache; with it the metricx code fails in transformers 4.57
+                    use_cache=False,
                 )
 
             # Higher is better, as with CometKiwi
