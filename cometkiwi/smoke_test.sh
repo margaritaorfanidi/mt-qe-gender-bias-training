@@ -13,16 +13,16 @@
 # Once, on the login node, from the project root:
 #   /usr/bin/python3.12 -m venv .venv
 #   source .venv/bin/activate
-#   pip install --no-cache-dir -r requirements.txt
+#   pip install --no-cache-dir -r cometkiwi/requirements.txt
 #   mkdir -p logs
 #
 # Every run:
 #   export HF_TOKEN=...
-#   sbatch training/cometkiwi/slurm/smoke_test.sh
+#   sbatch cometkiwi/smoke_test.sh
 
 cd /project/home/p201614/margarita_orfanidi/mt-qe-gender-bias-training
 source .venv/bin/activate
 
 python -c "import torch; print('CUDA available:', torch.cuda.is_available())"
 
-srun python -m training.cometkiwi.train --config_file training/cometkiwi/experiment_configs/smoke_test.json
+srun python -m cometkiwi.train --config_file cometkiwi/experiment_configs/smoke_test.json

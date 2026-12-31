@@ -14,9 +14,9 @@
 #
 # Usage, from the project root on MeluXina:
 #   CometKiwi without fine-tuning (results in results/cometkiwi/):
-#     sbatch evaluation/slurm/evaluate.sh
+#     sbatch cometkiwi/evaluate.sh
 #   fine-tuned model (path as train.py saves it):
-#     sbatch evaluation/slurm/evaluate.sh models/finetuned/en_ambiguous/cometkiwi_attention_estimator_lr3e-6_1epochs_2026-12-23_1530/model.ckpt
+#     sbatch cometkiwi/evaluate.sh models/finetuned/en_ambiguous/cometkiwi_attention_estimator_lr3e-6_1epochs_2026-12-23_1530/model.ckpt
 #
 # Gambit+: a fine-tuned model is scored on the test split of the setup it was trained on
 # (the first folder after models/finetuned/); CometKiwi without fine-tuning on all of them.

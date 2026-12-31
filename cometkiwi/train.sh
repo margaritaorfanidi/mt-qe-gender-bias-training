@@ -11,12 +11,12 @@
 #SBATCH --output=logs/%x_%j.out
 
 # Usage, from the project root on MeluXina:
-#   sbatch training/cometkiwi/slurm/train.sh training/cometkiwi/experiment_configs/en_ambiguous_attention_estimator.json
+#   sbatch cometkiwi/train.sh cometkiwi/experiment_configs/en_ambiguous_attention_estimator.json
 
 CONFIG_FILE=$1
 
 if [ -z "$CONFIG_FILE" ]; then
-    echo "Usage: sbatch training/cometkiwi/slurm/train.sh <config_file>"
+    echo "Usage: sbatch cometkiwi/train.sh <config_file>"
     exit 1
 fi
 
@@ -33,4 +33,4 @@ cat "$CONFIG_FILE"
 # GPU processes itself and each one sees all the GPUs (needed with more than one GPU;
 # with one GPU it changes nothing).
 export SLURM_JOB_NAME=interactive
-python -m training.cometkiwi.train --config_file "$CONFIG_FILE"
+python -m cometkiwi.train --config_file "$CONFIG_FILE"
