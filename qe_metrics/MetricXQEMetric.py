@@ -1,8 +1,8 @@
 """MetricX-24 (Google) as a QE metric, with the same interface as CometKiwiQEMetric.
 
-It needs its own environment (a different transformers version than COMET) and the
-metricx repo (https://github.com/google-research/metricx) on PYTHONPATH, for the
-model class metricx24.models.MT5ForRegression.
+It runs in the same environment as COMET (transformers 4.57), with the metricx repo
+(https://github.com/google-research/metricx, cloned into external/metricx) on
+PYTHONPATH, for the model class metricx24.models.MT5ForRegression.
 
 MetricX gives an error score from 0 to 25, where LOWER is better. score() returns
 25 - prediction, so that here, as with CometKiwi, HIGHER is better and the
