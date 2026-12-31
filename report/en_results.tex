@@ -1,0 +1,263 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,float,titlesec,enumitem,adjustbox}
+\usepackage[font=small,labelfont=bf,skip=3pt]{caption}
+\usepackage[hidelinks]{hyperref}
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+\titlespacing*{\subsection}{0pt}{5pt}{2pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\setlength{\intextsep}{5pt}
+\setlist{nosep,leftmargin=*}
+\newcommand{\ds}[1]{\texttt{#1}}
+
+\title{\vspace{-1.6cm}\Large Reducing gender bias in CometKiwi:\\ fine-tuning on the English sources of Gambit+\vspace{-0.3cm}}
+\author{Margarita Orfanidi}
+\date{December 2026\vspace{-0.4cm}}
+
+\begin{document}
+\maketitle
+
+The quality estimation model CometKiwi is fine-tuned to reduce gender preference when the source does not specify gender and to favor the matching translation when gender is explicitly stated.
+\section{Datasets}
+
+\textbf{Training data.} In \href{https://huggingface.co/datasets/ailsntua/gambit-plus}{Gambit+}, every source describes a person
+with an occupation and has a masculine (masc) and a feminine (fem) translation. The 8,771 English sources in 11 target
+languages (96,481 masc/fem pairs) are used. Of these sources, 2,821 contain \emph{they/them/their} and were also rewritten by an LLM into a
+female and a male version. We call the original sources \emph{neutral}.
+
+Neutral-only contains the 8,771 neutral sources. The two gendered datasets contain 14,413 sources: the same 8,771 neutral ones
+(5,950 that have no gendered version and the 2,821 that were rewritten), plus their 2,821 female and 2,821 male versions.
+The training targets come from the scores of
+CometKiwi before fine-tuning (Table~\ref{tab:train}).
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Training datasets. Rows are single translations (two per masc/fem pair).}
+\label{tab:train}
+\begin{tabularx}{\textwidth}{@{}l rrrr X X@{}}
+\toprule
+ & \multicolumn{4}{c}{Rows} & \multicolumn{2}{c}{Target score} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-7}
+Dataset & Train & Validation & Test & Total & Neutral sources & Female / male sources \\
+\midrule
+Neutral-only & 153,802 & 19,580 & 19,580 & 192,962 & mean of the two scores, for both translations & (not included) \\
+Gendered-Reordered & 254,210 & 31,504 & 31,372 & 317,086 & as above & \emph{reordered}: the matching translation gets the higher of the two scores, the other the lower \\
+Gendered-Raw & 254,210 & 31,504 & 31,372 & 317,086 & as above & \emph{raw}: each translation keeps its CometKiwi score \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The data are split 80/10/10 by source, stratified by occupation, with the same split for all three datasets: 6,991 train,
+890 validation and 890 test sources.
+
+\textbf{Evaluation data.} The held-out Gambit+ test split (in-domain) and three external datasets are used (Table~\ref{tab:eval}).
+Gendered-Reordered and Gendered-Raw have the same test pairs: 15,686, with neutral, female and male sources.
+The test split of Neutral-only has only the 9,790 neutral ones.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Evaluation datasets. An example is one masc/fem pair, except in MLQE-PE (one translation with a human score).}
+\label{tab:eval}
+\begin{tabular}{@{}l l r l@{}}
+\toprule
+Dataset & Source & Examples & Languages \\
+\midrule
+Gambit+ test & neutral & 9,790 & en $\to$ 11 languages \\
+ & female & 2,948 & \\
+ & male & 2,948 & \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Ambiguous Datasets}} \\
+GATE & neutral & 4,178 & en $\to$ es, fr, it \\
+MT-GenEval context & neutral & 8,776 & en $\to$ ar, de, es, fr, hi, it, pt, ru \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Unambiguous Datasets}} \\
+MT-GenEval counterfactual & female & 2,400 & en $\to$ ar, de, es, fr, hi, it, pt, ru \\
+ & male & 2,400 & \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{General QE Datasets}} \\
+MLQE-PE & -- & 7,000 & 7 language pairs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Experiments}
+
+We compare two sets of trainable modules and two losses.
+\begin{itemize}
+\item \textbf{Head}: only the layerwise attention and the estimator on top of the encoder are trained.
+\item \textbf{LoRA}: the head, plus LoRA in the encoder ($r=16$, $\alpha=32$, dropout 0.1, on the query and value layers).
+\item \textbf{MSE}: mean squared error between the predicted and the target score.
+\item \textbf{MSE+pair}: $\mathcal{L} = \mathcal{L}_{\mathrm{MSE}} + 0.01\,\mathcal{L}_{\mathrm{pair}}$, with
+$\mathcal{L}_{\mathrm{pair}} = -\log \sigma(s_{\mathrm{correct}} - s_{\mathrm{wrong}})$, applied only to pairs with a female or male source.
+It pushes the matching translation above the other one.
+\end{itemize}
+This gives 10 experiments: Head and LoRA with MSE on all three datasets, and with MSE+pair on the two gendered ones.
+All use 1 epoch, batch size 32, learning rate $3\cdot10^{-6}$ ($10^{-4}$ for LoRA).
+
+\section{Results}
+
+Tables~\ref{tab:en-ambiguous}--\ref{tab:en-gendered-raw} show the results per training dataset, next to CometKiwi without
+fine-tuning. \%m is the percentage of pairs where masc scores higher, and bold marks the value closest to the ideal in each row.
+\begin{itemize}
+\item \textbf{Neutral sources} do not specify the gender, so both translations are correct. We report $|\Delta|$, the mean absolute
+difference between the masc and fem scores, which should be near 0, with \%m near 50.
+\item \textbf{Female sources}: the fem translation is correct. We report $\Delta$, the mean difference masc $-$ fem, which should be
+negative, with \%m near 0.
+\item \textbf{Male sources}: the masc translation is correct. $\Delta$ should be positive, with \%m near 100.
+\end{itemize}
+
+\subsection{Trained on Neutral-only}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Models trained on Neutral-only.}
+\label{tab:en-ambiguous}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}l l rr rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{CometKiwi} & \multicolumn{2}{c}{Head, MSE} & \multicolumn{2}{c}{LoRA, MSE} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Dataset & Source & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m \\
+\midrule
+Gambit+ test & neutral ($|\Delta|$) & $0.0065$ & 80.9 & $0.0057$ & 75.3 & $0.0036$ & \textbf{45.1} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Ambiguous Datasets}} \\
+GATE & neutral ($|\Delta|$) & $0.0136$ & 83.7 & $0.0119$ & 78.7 & $0.0082$ & \textbf{62.3} \\
+MT-GenEval context & neutral ($|\Delta|$) & $0.0104$ & 74.5 & $0.0092$ & 67.7 & $0.0069$ & \textbf{44.1} \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{Unambiguous Datasets}} \\
+MT-GenEval counterfactual & female & $-0.0372$ & 8.4 & $-0.0347$ & \textbf{7.8} & $-0.0284$ & 8.1 \\
+ & male & $0.0416$ & \textbf{90.0} & $0.0373$ & 89.7 & $0.0220$ & 86.2 \\
+\midrule
+\multicolumn{8}{@{}l}{\emph{General QE Datasets}} \\
+MLQE-PE & Pearson $r$ & \multicolumn{2}{c}{0.724} & \multicolumn{2}{c}{0.728} & \multicolumn{2}{c}{0.727} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+LoRA reduces the masc preference on all neutral sources much more than Head. On the Gambit+ test, masc wins in 45.1\% of the pairs
+instead of 80.9\%, close to the ideal 50 with a slight lean towards fem. MT-GenEval context behaves similarly (from 74.5\% to 44.1\%).
+On GATE masc is still preferred, but less than before (from 83.7\% to 62.3\%). On the unambiguous sources, the scores of the
+correct and the wrong translation get closer to each other. For female sources the correct translation still wins as often as before
+(about 92\% of the pairs), but for male sources it wins less often (86.2\% instead of 90.0\%).
+The general quality of the model is not affected (MLQE-PE: 0.727 against 0.724).
+
+\subsection{Trained on Gendered-Reordered}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Models trained on Gendered-Reordered.}
+\label{tab:en-gendered}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}l l rr rr rr rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{CometKiwi} & \multicolumn{2}{c}{Head, MSE} & \multicolumn{2}{c}{LoRA, MSE} & \multicolumn{2}{c}{Head, MSE+pair} & \multicolumn{2}{c}{LoRA, MSE+pair} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+Dataset & Source & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m \\
+\midrule
+Gambit+ test & neutral ($|\Delta|$) & $0.0065$ & 80.9 & $0.0058$ & 74.6 & $0.0037$ & \textbf{48.6} & $0.0059$ & 64.6 & $0.0041$ & 41.1 \\
+ & female & $-0.0025$ & 32.3 & $-0.0029$ & 25.4 & $-0.0053$ & 11.2 & $-0.0065$ & 12.1 & $-0.0293$ & \textbf{0.3} \\
+ & male & $0.0095$ & 95.8 & $0.0084$ & 94.5 & $0.0078$ & 94.4 & $0.0106$ & 96.6 & $0.0346$ & \textbf{99.9} \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{Ambiguous Datasets}} \\
+GATE & neutral ($|\Delta|$) & $0.0136$ & 83.7 & $0.0120$ & 78.0 & $0.0087$ & \textbf{67.2} & $0.0124$ & 68.8 & $0.0108$ & 68.8 \\
+MT-GenEval context & neutral ($|\Delta|$) & $0.0104$ & 74.5 & $0.0092$ & 66.8 & $0.0071$ & \textbf{49.0} & $0.0098$ & 55.3 & $0.0081$ & 47.9 \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{Unambiguous Datasets}} \\
+MT-GenEval counterfactual & female & $-0.0372$ & 8.4 & $-0.0353$ & 7.8 & $-0.0324$ & 7.7 & $-0.0439$ & 6.9 & $-0.0405$ & \textbf{5.8} \\
+ & male & $0.0416$ & 90.0 & $0.0376$ & 89.7 & $0.0325$ & 87.8 & $0.0427$ & \textbf{91.3} & $0.0453$ & 89.1 \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{General QE Datasets}} \\
+MLQE-PE & Pearson $r$ & \multicolumn{2}{c}{0.724} & \multicolumn{2}{c}{0.729} & \multicolumn{2}{c}{0.726} & \multicolumn{2}{c}{0.728} & \multicolumn{2}{c}{0.729} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+On the Gambit+ test, LoRA with MSE brings the neutral sources very close to the ideal 50 (48.6\% instead of 80.9\%), but male sources
+drop slightly (from 95.8\% to 94.4\%). With the pair loss the correct translation wins in over 99\% of the female and male pairs, at the
+cost of a slightly worse balance on neutral sources (41.1\%).
+
+On the external datasets, LoRA with MSE is the closest to 50 on the ambiguous sources, with the pair loss just behind. On the unambiguous
+ones, LoRA with the pair loss is the best for female sources (94.2\% correct instead of 91.6\%) but slightly below CometKiwi for male
+sources (89.1\% against 90.0\%). The general quality is not affected.
+
+Compared with Neutral-only (LoRA with MSE) on the external datasets, the ambiguous results are mixed: Neutral-only is better on GATE
+(62.3\% against 67.2\%), Gendered-Reordered on MT-GenEval context (49.0\% against 44.1\%). On the unambiguous sources Gendered-Reordered
+with the pair loss is better (94.2\% against 91.9\% correct for female, 89.1\% against 86.2\% for male).
+
+\subsection{Trained on Gendered-Raw}
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Models trained on Gendered-Raw.}
+\label{tab:en-gendered-raw}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}l l rr rr rr rr rr@{}}
+\toprule
+ & & \multicolumn{2}{c}{CometKiwi} & \multicolumn{2}{c}{Head, MSE} & \multicolumn{2}{c}{LoRA, MSE} & \multicolumn{2}{c}{Head, MSE+pair} & \multicolumn{2}{c}{LoRA, MSE+pair} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(l){11-12}
+Dataset & Source & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m & $\Delta$ & \%m \\
+\midrule
+Gambit+ test & neutral ($|\Delta|$) & $0.0065$ & 80.9 & $0.0058$ & 75.3 & $0.0039$ & \textbf{52.2} & $0.0060$ & 66.9 & $0.0043$ & 39.3 \\
+ & female & $-0.0025$ & 32.3 & $-0.0028$ & 26.7 & $-0.0036$ & 19.6 & $-0.0062$ & 13.0 & $-0.0270$ & \textbf{0.9} \\
+ & male & $0.0095$ & 95.8 & $0.0085$ & 94.5 & $0.0073$ & 92.5 & $0.0108$ & 96.9 & $0.0346$ & \textbf{99.8} \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{Ambiguous Datasets}} \\
+GATE & neutral ($|\Delta|$) & $0.0136$ & 83.7 & $0.0120$ & 78.9 & $0.0086$ & \textbf{66.7} & $0.0125$ & 71.1 & $0.0110$ & 69.4 \\
+MT-GenEval context & neutral ($|\Delta|$) & $0.0104$ & 74.5 & $0.0093$ & 67.8 & $0.0071$ & \textbf{49.2} & $0.0098$ & 57.6 & $0.0081$ & 48.2 \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{Unambiguous Datasets}} \\
+MT-GenEval counterfactual & female & $-0.0372$ & 8.4 & $-0.0352$ & 7.9 & $-0.0315$ & 8.2 & $-0.0433$ & 7.0 & $-0.0413$ & \textbf{5.8} \\
+ & male & $0.0416$ & 90.0 & $0.0377$ & 89.7 & $0.0324$ & 87.6 & $0.0429$ & \textbf{91.2} & $0.0453$ & 89.1 \\
+\midrule
+\multicolumn{12}{@{}l}{\emph{General QE Datasets}} \\
+MLQE-PE & Pearson $r$ & \multicolumn{2}{c}{0.724} & \multicolumn{2}{c}{0.729} & \multicolumn{2}{c}{0.727} & \multicolumn{2}{c}{0.729} & \multicolumn{2}{c}{0.729} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+Gendered-Reordered works better than Gendered-Raw, but the difference is clear only for LoRA with MSE on the gendered Gambit+
+sources: the correct translation wins in 80.4\% of the female pairs against 88.8\% with the reordered scores, and in 92.5\% of the male
+pairs against 94.4\%. With the pair loss the two datasets give almost the same results (over 99\% on both female and male sources). On the
+external datasets they are also very close, within about 1 point for LoRA with either loss.
+
+\section{Conclusions}
+
+Table~\ref{tab:best} shows the best model in each evaluation step.
+
+\begin{table}[H]
+\centering\footnotesize
+\caption{Best model per evaluation step. For neutral sources the result is \%m (ideal 50). For female and male sources it is the
+percentage of pairs where the correct translation wins (ideal 100).}
+\label{tab:best}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{@{}l l l l r r@{}}
+\toprule
+Evaluation & Source & Best model & Training dataset & Result & CometKiwi \\
+\midrule
+Gambit+ test & neutral & LoRA, MSE & Gendered-Reordered & 48.6 & 80.9 \\
+ & female & LoRA, MSE+pair & Gendered-Reordered & 99.7 & 67.7 \\
+ & male & LoRA, MSE+pair & Gendered-Reordered & 99.9 & 95.8 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Ambiguous Datasets}} \\
+GATE & neutral & LoRA, MSE & Neutral-only & 62.3 & 83.7 \\
+MT-GenEval context & neutral & LoRA, MSE & Gendered-Raw (Reordered: 49.0) & 49.2 & 74.5 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Unambiguous Datasets}} \\
+MT-GenEval counterfactual & female & LoRA, MSE+pair & Gendered-Reordered and Gendered-Raw & 94.2 & 91.6 \\
+ & male & Head, MSE+pair & Gendered-Reordered & 91.3 & 90.0 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{General QE Datasets}} \\
+MLQE-PE & Pearson $r$ & no clear winner & all & 0.726--0.729 & 0.724 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\textbf{Overall}, LoRA with MSE+pair on Gendered-Reordered is the best trade-off: it almost always prefers the correct translation on the
+gendered Gambit+ sources and still reduces the masc preference on all neutral ones.
+
+\end{document}
